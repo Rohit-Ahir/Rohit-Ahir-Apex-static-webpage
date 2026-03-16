@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX — Move Without Limits</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #111111;
+    --white: #ffffff;
+    --gray: #f5f5f5;
+    --mid-gray: #767676;
+    --accent: #e8ff00;
+    --red: #e8001d;
+    --border: #e0e0e0;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--white); color: var(--black); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+  a { text-decoration: none; color: inherit; }
+
+  .css-toggle { display: none; }
+
+  .announcement {
+    background: var(--black); color: var(--white);
+    text-align: center; padding: 10px 20px;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.5px;
+  }
+  .announcement strong { color: var(--accent); }
+
+  nav {
+    position: sticky; top: 0; z-index: 200;
+    background: var(--white); border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+  }
+  .nav-inner {
+    max-width: 1440px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 64px;
+  }
+  .logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 32px; letter-spacing: -1px; }
+  .logo span { color: var(--red); }
+
+  .nav-links { display: flex; gap: 6px; list-style: none; position: absolute; left: 50%; transform: translateX(-50%); }
+  .nav-links a {
+    font-size: 15px; font-weight: 500; color: var(--black);
+    padding: 8px 14px; border-radius: 20px;
+    transition: background 0.2s; white-space: nowrap;
+  }
+  .nav-links a:hover { background: var(--gray); }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+
+  .search-bar {
+    display: flex; align-items: center;
+    background: var(--gray); border-radius: 20px;
+    padding: 8px 14px; gap: 8px; width: 180px;
+    transition: width 0.3s ease, box-shadow 0.2s;
+  }
+  .search-bar:focus-within { width: 240px; box-shadow: 0 0 0 2px var(--black); }
+  .search-bar svg { flex-shrink: 0; opacity: 0.5; }
+  .search-bar input {
+    border: none; background: transparent;
+    font-size: 14px; font-family: 'Barlow', sans-serif;
+    color: var(--black); width: 100%; outline: none;
+  }
+
+  .nav-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: none; background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .nav-icon:hover { background: var(--gray); }
+
+  .hero {
+    position: relative; height: 88vh; min-height: 600px;
+    overflow: hidden; background: #1a1a1a;
+    display: flex; align-items: flex-end;
+  }
+  .hero-bg { position: absolute; inset: 0; background: linear-gradient(135deg, #0a0a0a 0%, #1e1e1e 60%, #222 100%); }
+
+  .hero-image-area { position: absolute; right: 0; top: 0; bottom: 0; width: 48%; overflow: hidden; }
+  .hero-image-area img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    opacity: 0.7; mix-blend-mode: luminosity; filter: contrast(1.1);
+    transition: transform 6s ease;
+  }
+  .hero:hover .hero-image-area img { transform: scale(1.03); }
+  .hero-image-area::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to right, #1a1a1a 0%, transparent 40%), linear-gradient(to top, #1a1a1a 0%, transparent 30%);
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 60px 80px; max-width: 680px;
+    animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow::before { content: ''; width: 30px; height: 2px; background: var(--accent); }
+
+  .hero-title {
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+    font-size: clamp(64px, 8vw, 110px); line-height: 0.92;
+    color: var(--white); text-transform: uppercase; letter-spacing: -2px; margin-bottom: 28px;
+  }
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  .hero-sub {
+    font-size: 16px; font-weight: 300; color: rgba(255,255,255,0.6);
+    line-height: 1.6; margin-bottom: 44px; max-width: 400px;
+  }
+  .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--white); color: var(--black);
+    font-family: 'Barlow', sans-serif; font-size: 14px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 16px 36px; border-radius: 30px; border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.2s; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-2px); }
+
+  .btn-secondary {
+    background: transparent; color: var(--white);
+    font-family: 'Barlow', sans-serif; font-size: 14px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 16px 36px; border-radius: 30px;
+    border: 1px solid rgba(255,255,255,0.3); cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s; display: inline-block;
+  }
+  .btn-secondary:hover { border-color: var(--white); transform: translateY(-2px); }
+
+  .section { max-width: 1440px; margin: 0 auto; padding: 64px 40px; }
+  .section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 32px; }
+  .section-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 36px; text-transform: uppercase; letter-spacing: -0.5px; }
+  .see-all { font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--black); padding-bottom: 2px; transition: color 0.2s, border-color 0.2s; }
+  .see-all:hover { color: var(--red); border-color: var(--red); }
+
+  .categories-strip {
+    background: var(--gray); border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); overflow-x: auto;
+  }
+  .categories-inner { max-width: 1440px; margin: 0 auto; padding: 0 40px; display: flex; }
+
+  #cat-running, #cat-football, #cat-training,
+  #cat-cricket, #cat-swimming, #cat-yoga,
+  #cat-tennis, #cat-basketball { display: none; }
+
+  .category-label {
+    display: flex; align-items: center;
+    padding: 18px 28px; font-size: 14px; font-weight: 600;
+    border-right: 1px solid var(--border); cursor: pointer;
+    transition: background 0.2s, color 0.2s; white-space: nowrap;
+    color: var(--black); user-select: none;
+  }
+  .category-label:hover { background: rgba(0,0,0,0.06); }
+
+  #cat-running:checked   ~ .categories-strip .label-running,
+  #cat-football:checked  ~ .categories-strip .label-football,
+  #cat-training:checked  ~ .categories-strip .label-training,
+  #cat-cricket:checked   ~ .categories-strip .label-cricket,
+  #cat-swimming:checked  ~ .categories-strip .label-swimming,
+  #cat-yoga:checked      ~ .categories-strip .label-yoga,
+  #cat-tennis:checked    ~ .categories-strip .label-tennis,
+  #cat-basketball:checked ~ .categories-strip .label-basketball {
+    background: var(--black); color: var(--white);
+  }
+
+  .sport-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .sport-card { position: relative; overflow: hidden; border-radius: 8px; aspect-ratio: 3/4; cursor: pointer; background: #e8e8e8; display: block; }
+  .sport-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); display: block; }
+  .sport-card:hover img { transform: scale(1.06); }
+  .sport-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 55%); transition: background 0.3s; }
+  .sport-card:hover .sport-card-overlay { background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%); }
+  .sport-card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px 18px; color: var(--white); }
+  .sport-card-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; text-transform: uppercase; }
+  .sport-card-sub { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 3px; }
+  .sport-card-btn {
+    display: inline-block; margin-top: 12px; background: var(--white); color: var(--black);
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 8px 18px; border-radius: 20px;
+    opacity: 0; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s;
+  }
+  .sport-card:hover .sport-card-btn { opacity: 1; transform: translateY(0); }
+
+  .featured-banner { background: var(--black); position: relative; overflow: hidden; }
+  .featured-inner {
+    max-width: 1440px; margin: 0 auto; padding: 80px 40px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .featured-text { color: var(--white); }
+  .featured-tag {
+    display: inline-block; background: var(--red); color: var(--white);
+    font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 3px; margin-bottom: 24px;
+  }
+  .featured-title {
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+    font-size: clamp(48px, 6vw, 80px); text-transform: uppercase;
+    line-height: 0.9; letter-spacing: -1px; margin-bottom: 24px;
+  }
+  .featured-title em { color: var(--accent); font-style: italic; }
+  .featured-desc { font-size: 16px; font-weight: 300; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 40px; max-width: 380px; }
+  .featured-img-wrap { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; }
+  .featured-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .featured-img-badge {
+    position: absolute; top: 20px; right: 20px;
+    width: 80px; height: 80px; border-radius: 50%; background: var(--accent);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 13px;
+    text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2; color: var(--black);
+  }
+
+  .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .product-card { cursor: pointer; }
+  .product-img {
+    border-radius: 8px; overflow: hidden; background: var(--gray);
+    aspect-ratio: 3/4; position: relative; margin-bottom: 14px;
+  }
+  .product-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .product-card:hover .product-img img { transform: scale(1.04); }
+
+  .product-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--red); color: var(--white);
+    font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 3px;
+  }
+  .product-badge.new-badge { background: var(--black); }
+
+  .wishlist-check { display: none; }
+  .wishlist-label {
+    position: absolute; top: 10px; right: 10px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--white); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0.8);
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .product-img:hover .wishlist-label { opacity: 1; transform: scale(1); }
+  .wishlist-check:checked ~ .wishlist-label { opacity: 1; transform: scale(1); }
+  .wishlist-label svg { pointer-events: none; }
+  .wishlist-check:checked ~ .wishlist-label svg path { fill: var(--red); stroke: var(--red); }
+
+  .product-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .product-category { font-size: 13px; color: var(--mid-gray); margin-bottom: 8px; }
+  .product-price { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; }
+  .product-price .original { text-decoration: line-through; color: var(--mid-gray); font-weight: 400; margin-left: 8px; font-size: 14px; }
+  .product-price .sale { color: var(--red); }
+
+  .product-colors { display: flex; gap: 5px; margin-top: 8px; }
+  .color-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,0.1); cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .color-dot:hover { transform: scale(1.35); }
+
+  .promo-grid-alt { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+  .promo-card { position: relative; overflow: hidden; border-radius: 8px; aspect-ratio: 3/4; cursor: pointer; background: #e8e8e8; }
+  .promo-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; display: block; }
+  .promo-card:hover img { transform: scale(1.04); }
+  .promo-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%); }
+  .promo-content { position: absolute; bottom: 28px; left: 28px; right: 28px; color: var(--white); }
+  .promo-label { font-size: 12px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(255,255,255,0.75); margin-bottom: 8px; }
+  .promo-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 32px; text-transform: uppercase; letter-spacing: -0.5px; line-height: 1.05; margin-bottom: 16px; }
+  .promo-btn {
+    display: inline-block; background: var(--white); color: var(--black);
+    font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 10px 22px; border-radius: 24px; transition: background 0.2s;
+  }
+  .promo-card:hover .promo-btn { background: var(--accent); }
+
+  footer { background: var(--black); color: var(--white); padding: 64px 40px 40px; }
+  .footer-inner { max-width: 1440px; margin: 0 auto; }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+    padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 40px;
+  }
+  .footer-brand p { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.7; max-width: 280px; margin: 16px 0 28px; }
+  .footer-newsletter {
+    display: flex; border-radius: 30px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .footer-newsletter input {
+    flex: 1; background: transparent; border: none;
+    padding: 12px 18px; font-family: 'Barlow', sans-serif; font-size: 13px;
+    color: var(--white); outline: none;
+  }
+  .footer-newsletter input::placeholder { color: rgba(255,255,255,0.3); }
+  .footer-newsletter input:focus { background: rgba(255,255,255,0.04); }
+  .footer-newsletter button {
+    background: var(--accent); border: none; padding: 12px 20px; cursor: pointer;
+    font-family: 'Barlow', sans-serif; font-size: 12px; font-weight: 700;
+    color: var(--black); letter-spacing: 1px; text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  .footer-newsletter button:hover { background: #d4e800; }
+
+  .footer-col h4 {
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+    font-size: 16px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul li a { font-size: 14px; color: rgba(255,255,255,0.5); transition: color 0.2s; }
+  .footer-col ul li a:hover { color: var(--white); }
+
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { font-size: 13px; color: rgba(255,255,255,0.35); }
+  .footer-socials { display: flex; gap: 12px; }
+  .social-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: rgba(255,255,255,0.6); font-size: 13px; font-weight: 700;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    text-decoration: none;
+  }
+  .social-icon:hover { border-color: var(--accent); background: rgba(232,255,0,0.1); color: var(--accent); }
+
+  @media (max-width: 1024px) {
+    .sport-grid, .product-grid { grid-template-columns: repeat(2, 1fr); }
+    .promo-grid-alt { grid-template-columns: 1fr 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .hero-image-area { width: 42%; }
+    .nav-links { display: none; }
+    .featured-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .hero-content { padding: 0 24px 60px; }
+    .hero-image-area { opacity: 0.3; width: 100%; }
+    .sport-grid, .product-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .promo-grid-alt { grid-template-columns: 1fr; }
+    .section { padding: 40px 20px; }
+    .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<input type="radio" class="css-toggle" name="category" id="cat-running" checked>
+<input type="radio" class="css-toggle" name="category" id="cat-football">
+<input type="radio" class="css-toggle" name="category" id="cat-training">
+<input type="radio" class="css-toggle" name="category" id="cat-cricket">
+<input type="radio" class="css-toggle" name="category" id="cat-swimming">
+<input type="radio" class="css-toggle" name="category" id="cat-yoga">
+<input type="radio" class="css-toggle" name="category" id="cat-tennis">
+<input type="radio" class="css-toggle" name="category" id="cat-basketball">
+
+<div class="announcement">
+  <strong>FREE SHIPPING</strong> on all orders over ₹1,999 &nbsp;·&nbsp; Use code <strong style="color:var(--accent)">APEX20</strong> for 20% off your first order
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">APE<span>X</span></div>
+    <ul class="nav-links">
+      <li><a href="#">New &amp; Featured</a></li>
+      <li><a href="#">Men</a></li>
+      <li><a href="#">Women</a></li>
+      <li><a href="#">Kids</a></li>
+      <li><a href="#">Sport</a></li>
+      <li><a href="#">Sale</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" placeholder="Search">
+      </div>
+      <a href="#" class="nav-icon" aria-label="Wishlist">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+      </a>
+      <a href="#" class="nav-icon" aria-label="Cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-image-area">
+    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1200&q=80" alt="Athlete in action">
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">New Season Drop</div>
+    <h1 class="hero-title">Built to<br>Break<br><em>Limits</em></h1>
+    <p class="hero-sub">Performance gear engineered for athletes who refuse to slow down. From the track to the streets.</p>
+    <div class="hero-ctas">
+      <a href="#" class="btn-primary">Shop New Arrivals</a>
+      <a href="#" class="btn-secondary">Explore Sports</a>
+    </div>
+  </div>
+</section>
+
+<div class="categories-strip">
+  <div class="categories-inner">
+    <label class="category-label label-running"    for="cat-running">Running</label>
+    <label class="category-label label-football"   for="cat-football">Football</label>
+    <label class="category-label label-training"   for="cat-training">Training</label>
+    <label class="category-label label-cricket"    for="cat-cricket">Cricket</label>
+    <label class="category-label label-swimming"   for="cat-swimming">Swimming</label>
+    <label class="category-label label-yoga"       for="cat-yoga">Yoga</label>
+    <label class="category-label label-tennis"     for="cat-tennis">Tennis</label>
+    <label class="category-label label-basketball" for="cat-basketball">Basketball</label>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">Shop By Sport</h2>
+    <a href="#" class="see-all">See All Sports</a>
+  </div>
+  <div class="sport-grid">
+    <a href="#" class="sport-card">
+      <img src="https://images.unsplash.com/photo-1531315630201-bb15abeb1653?w=600&q=80" alt="Cricket">
+      <div class="sport-card-overlay"></div>
+      <div class="sport-card-info">
+        <div class="sport-card-name">Cricket</div>
+        <div class="sport-card-sub">42 products</div>
+        <span class="sport-card-btn">Shop Now</span>
+      </div>
+    </a>
+    <a href="#" class="sport-card">
+      <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600&q=80" alt="Running">
+      <div class="sport-card-overlay"></div>
+      <div class="sport-card-info">
+        <div class="sport-card-name">Running</div>
+        <div class="sport-card-sub">68 products</div>
+        <span class="sport-card-btn">Shop Now</span>
+      </div>
+    </a>
+    <a href="#" class="sport-card">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80" alt="Training">
+      <div class="sport-card-overlay"></div>
+      <div class="sport-card-info">
+        <div class="sport-card-name">Training</div>
+        <div class="sport-card-sub">91 products</div>
+        <span class="sport-card-btn">Shop Now</span>
+      </div>
+    </a>
+    <a href="#" class="sport-card">
+      <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600&q=80" alt="Basketball">
+      <div class="sport-card-overlay"></div>
+      <div class="sport-card-info">
+        <div class="sport-card-name">Basketball</div>
+        <div class="sport-card-sub">35 products</div>
+        <span class="sport-card-btn">Shop Now</span>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="featured-banner">
+  <div class="featured-inner">
+    <div class="featured-text">
+      <span class="featured-tag">Just Dropped</span>
+      <h2 class="featured-title">Pro Elite<br><em>Series</em><br>2025</h2>
+      <p class="featured-desc">Our most advanced performance fabric yet. Temperature-regulating, ultra-lightweight, and built to move with every stride you take.</p>
+      <a href="#" class="btn-primary">Explore the Collection</a>
+    </div>
+    <div class="featured-img-wrap">
+      <img src="https://images.unsplash.com/photo-1483721310020-03333e577078?w=900&q=80" alt="Pro Elite Series">
+      <div class="featured-img-badge">30%<br>OFF</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">New Arrivals</h2>
+    <a href="#" class="see-all">View All</a>
+  </div>
+  <div class="product-grid">
+    <div class="product-card">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80" alt="Apex Striker V2">
+        <span class="product-badge new-badge">New</span>
+        <input type="checkbox" class="wishlist-check" id="wish1">
+        <label class="wishlist-label" for="wish1" aria-label="Add to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </label>
+      </div>
+      <div class="product-name">Apex Striker V2</div>
+      <div class="product-category">Running Shoes</div>
+      <div class="product-price">₹5,999</div>
+      <div class="product-colors">
+        <div class="color-dot" style="background:#111"></div>
+        <div class="color-dot" style="background:#e8001d"></div>
+        <div class="color-dot" style="background:#3b6fff"></div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1539185441755-769473a23570?w=600&q=80" alt="DryFit Pro Tee">
+        <span class="product-badge" style="background:var(--accent);color:#000">Sale</span>
+        <input type="checkbox" class="wishlist-check" id="wish2">
+        <label class="wishlist-label" for="wish2" aria-label="Add to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </label>
+      </div>
+      <div class="product-name">DryFit Pro Tee</div>
+      <div class="product-category">Men's Training</div>
+      <div class="product-price">
+        <span class="sale">₹1,199</span>
+        <span class="original">₹1,999</span>
+      </div>
+      <div class="product-colors">
+        <div class="color-dot" style="background:#fff;border:1.5px solid #ccc"></div>
+        <div class="color-dot" style="background:#1a5c3a"></div>
+        <div class="color-dot" style="background:#c0392b"></div>
+        <div class="color-dot" style="background:#2c3e50"></div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=600&q=80" alt="Speed Flex Shorts">
+        <span class="product-badge new-badge">New</span>
+        <input type="checkbox" class="wishlist-check" id="wish3">
+        <label class="wishlist-label" for="wish3" aria-label="Add to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </label>
+      </div>
+      <div class="product-name">Speed Flex Shorts</div>
+      <div class="product-category">Men's Running</div>
+      <div class="product-price">₹2,499</div>
+      <div class="product-colors">
+        <div class="color-dot" style="background:#111"></div>
+        <div class="color-dot" style="background:#e8ff00;border-color:rgba(0,0,0,0.2)"></div>
+        <div class="color-dot" style="background:#5e35b1"></div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1574680178050-55c6a6a96e0a?w=600&q=80" alt="PowerForm Sports Bra">
+        <span class="product-badge new-badge">New</span>
+        <input type="checkbox" class="wishlist-check" id="wish4">
+        <label class="wishlist-label" for="wish4" aria-label="Add to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </label>
+      </div>
+      <div class="product-name">PowerForm Sports Bra</div>
+      <div class="product-category">Women's Training</div>
+      <div class="product-price">₹2,299</div>
+      <div class="product-colors">
+        <div class="color-dot" style="background:#ff6b9d"></div>
+        <div class="color-dot" style="background:#111"></div>
+        <div class="color-dot" style="background:#00b4d8"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="padding-top:0">
+  <div class="promo-grid-alt">
+    <div class="promo-card">
+      <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80" alt="Men's Collection">
+      <div class="promo-overlay"></div>
+      <div class="promo-content">
+        <div class="promo-label">Men's</div>
+        <div class="promo-title">Built for<br>Every Game</div>
+        <a href="#" class="promo-btn">Shop Men's</a>
+      </div>
+    </div>
+    <div class="promo-card">
+      <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&q=80" alt="Women's Collection">
+      <div class="promo-overlay"></div>
+      <div class="promo-content">
+        <div class="promo-label">Women's</div>
+        <div class="promo-title">Own<br>the Field</div>
+        <a href="#" class="promo-btn">Shop Women's</a>
+      </div>
+    </div>
+    <div class="promo-card">
+      <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80" alt="Kids Collection">
+      <div class="promo-overlay"></div>
+      <div class="promo-content">
+        <div class="promo-label">Kids</div>
+        <div class="promo-title">Play<br>All Day</div>
+        <a href="#" class="promo-btn">Shop Kids</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">APE<span>X</span></div>
+        <p>Performance sportswear for athletes at every level. Engineered for movement, built to last.</p>
+        <div class="footer-newsletter">
+          <input type="email" placeholder="Enter your email">
+          <button type="button">Join</button>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="#">New Arrivals</a></li>
+          <li><a href="#">Men's</a></li>
+          <li><a href="#">Women's</a></li>
+          <li><a href="#">Kids</a></li>
+          <li><a href="#">Sale</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Sports</h4>
+        <ul>
+          <li><a href="#">Running</a></li>
+          <li><a href="#">Cricket</a></li>
+          <li><a href="#">Football</a></li>
+          <li><a href="#">Training</a></li>
+          <li><a href="#">Basketball</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Order Status</a></li>
+          <li><a href="#">Shipping & Delivery</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Payment Options</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 APEX Sportswear. All rights reserved.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-icon" aria-label="Instagram">IG</a>
+        <a href="#" class="social-icon" aria-label="Twitter">TW</a>
+        <a href="#" class="social-icon" aria-label="Facebook">FB</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
